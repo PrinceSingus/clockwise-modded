@@ -157,7 +157,7 @@ static void ears_tick(Pet *p)
     int scared = p->frame == F_SURPRISED || p->fright > 0;
     for (int e = 0; e < 2; e++) {
         Ear *q = &g_ears[w].e[e]; int side = e ? 1 : -1; double hz = e ? 1.06 : 0.95, K = 420 * hz, D = 6.6, rest = side * (clampd(up_v * 0.075, -0.25, 0.85) + (scared ? 0.45 : 0) + (p->st == ST_SIT && p->frame == F_SLEEP ? 0.35 : 0) + (c < 0 ? -c * 0.25 : 0) + (p->frame == F_PET0 || p->frame == F_PET1 ? 0.4 : 0));      /* rushing up or being scared: folded to the sides */
-        if (q->twitch > 0) { q->twitch--; if (q->twitch % 9 == 8) q->bv += side * 9; } else if (rand() % 420 == 0 && !p->dead) q->twitch = rand() % 3 ? 9 : 18;
+        if (q->twitch > 0) { q->twitch--; if (q->twitch % 9 == 8) q->bv += side * 9; } else if (rand() % (fox_ears(p) ? 900 : 420) == 0 && !p->dead) q->twitch = rand() % 3 ? 9 : 18;
         double f = clampd(-side_a * 4.5 - sa * 0.3 - side_v * 2.2, -330, 330) + g * 7; q->bv += (f - K * (q->bend - rest) * (1 + 1.6 * q->bend * q->bend) - D * q->bv) * dt; q->bend = clampd(q->bend + q->bv * dt, -1.25, 1.25);
         q->tv += ((q->bend - rest) * 260 + f * 0.8 - 440 * hz * q->tip * (1 + q->tip * q->tip) - 9 * q->tv - q->bv * 9) * dt; q->tip = clampd(q->tip + q->tv * dt, -1.5, 1.5);
         q->lv += (-up_a * 2.0 - 520 * (q->len - 1) * (1 + 14 * (q->len - 1) * (q->len - 1)) - 6.5 * q->lv) * dt; q->len = clampd(q->len + q->lv * dt, 0.72, 1.32);
