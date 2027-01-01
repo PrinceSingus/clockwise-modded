@@ -1,8 +1,9 @@
 /* Mods: small Lua programs from the mods folder (next to the settings), see mods/README.md. Shared by every front end that
  * defines CW_MODS. Included by ui.h, after ai.h.
  *
- * A mod can do a lot with the pets and nothing at all with the computer: it gets no files, no network, no clicking or typing and no
- * window titles. Each has its own Lua state with a limit on memory and on how long it may think at a time, so a broken one is
+ * A mod can do a lot with the pets and nothing at all with the computer: it gets no files, no network, no clicking and no window
+ * titles. On Windows, keys are readable with cw.keys() while the mod runs, also when another app is in front; a mod that listens to keys
+ * can give the user a setting to turn that off. Each has its own Lua state with a limit on memory and on how long it may think at a time, so a broken one is
  * stopped and shown as broken instead of taking everybody down. src/mods.lua is the friendly side (the `cw` table), this is what
  * it is built on. Changed files are read again by themselves. */
 #pragma once
@@ -530,6 +531,23 @@ static int mc_screen(lua_State *L)
     lua_pushnumber(L, l); lua_pushnumber(L, t); lua_pushnumber(L, r); lua_pushnumber(L, b); return 4;
 }
 static int mc_mouse(lua_State *L) { int x, y; pointer_pos(&x, &y); lua_pushinteger(L, x); lua_pushinteger(L, y); return 2; }
+static int mc_keys(lua_State *L)                                    /* keys held now: A-Z and a few named ones */
+{
+    lua_newtable(L);
+#ifdef _WIN32
+    /* keys work wherever the user is, so a desktop game does not stop when another window has focus */
+    for (int i = 0; i < 26; i++) if (GetAsyncKeyState('A' + i) & 0x8000) {
+        char n[2] = { (char)('A' + i), 0 };
+        lua_pushboolean(L, 1); lua_setfield(L, -2, n);
+    }
+    static const struct { const char *name; int vk; } K[] = {
+        { "LEFT", VK_LEFT }, { "RIGHT", VK_RIGHT }, { "UP", VK_UP }, { "DOWN", VK_DOWN },
+        { "SPACE", VK_SPACE }, { "SHIFT", VK_SHIFT }, { "ENTER", VK_RETURN }, { "ESC", VK_ESCAPE }, { "CTRL", VK_CONTROL }, { "TAB", VK_TAB }, { NULL, 0 }
+    };
+    for (int i = 0; K[i].name; i++) if (GetAsyncKeyState(K[i].vk) & 0x8000) { lua_pushboolean(L, 1); lua_setfield(L, -2, K[i].name); }
+#endif
+    return 1;
+}
 static int mc_windows(lua_State *L)                                 /* where they can stand: places only, never what the windows are */
 {
     lua_newtable(L);
@@ -1013,7 +1031,7 @@ static int mod_boot(lua_State *L)                                   /* (protecte
 {
     static const luaL_Reg LIB[] = { { LUA_GNAME, luaopen_base }, { LUA_COLIBNAME, luaopen_coroutine }, { LUA_TABLIBNAME, luaopen_table }, { LUA_STRLIBNAME, luaopen_string }, { LUA_MATHLIBNAME, luaopen_math }, { LUA_UTF8LIBNAME, luaopen_utf8 }, { NULL, NULL } };
     static const luaL_Reg F[] = { { "count", mc_count }, { "name", mc_name }, { "id", mc_id }, { "busy", mc_busy }, { "version", mc_version }, { "who", mc_who }, { "list", mc_list }, { "known", mc_known }, { "settable", mc_settable },
-        { "get", mc_get }, { "set", mc_set }, { "say", mc_say }, { "act", mc_act }, { "shot", mc_shot }, { "blood", mc_blood }, { "send", mc_send }, { "wear", mc_wear }, { "chat", mc_chat }, { "screen", mc_screen }, { "mouse", mc_mouse }, { "windows", mc_windows }, { "platform", mc_platform }, { "standing", mc_standing }, { "parts", mc_parts }, { "clock", mc_clock }, { "log", mc_log },
+        { "get", mc_get }, { "set", mc_set }, { "say", mc_say }, { "act", mc_act }, { "shot", mc_shot }, { "blood", mc_blood }, { "send", mc_send }, { "wear", mc_wear }, { "chat", mc_chat }, { "screen", mc_screen }, { "mouse", mc_mouse }, { "keys", mc_keys }, { "windows", mc_windows }, { "platform", mc_platform }, { "standing", mc_standing }, { "parts", mc_parts }, { "clock", mc_clock }, { "log", mc_log },
         { "json", mc_json }, { "world", mc_world }, { "notify", mc_notify }, { "want", mc_want }, { "menu", mc_menu }, { "tool", mc_tool }, { "save", mc_save }, { "saved", mc_saved }, { "file", mc_file }, { "draw", md_draw }, { "text", md_text },
         { "pixels", md_pixels }, { "body", mc_body }, { "image", mc_image }, { "picture", md_picture }, { "attach", mc_attach }, { "failed", mc_failed }, { "skin", mc_skin }, { "quiet", mc_quiet }, { "volume", mc_volume }, { "alpha", mc_alpha }, { "shake", mc_shake }, { "character", mc_character }, { "thing", mc_thing }, { "tap", mc_tap }, { "input", mc_input }, { "copy", mc_copy }, { "resize", mc_resize }, { "special", mc_special }, { "sound", mc_sound }, { "size", mc_size }, { "named", mc_named }, { NULL, NULL } };
     for (const luaL_Reg *l = LIB; l->func; l++) { luaL_requiref(L, l->name, l->func, 1); lua_pop(L, 1); }
@@ -1344,7 +1362,7 @@ static void mod_ask(UiStr *u)                                       /* the text 
         "- main.lua: the code. It starts here, and require \"other\" loads other.lua next to it\n"
         "- its textures as .png files, for example textures/hat.png, loaded with cw.image(\"textures/hat.png\")\n"
         "A zip of that folder works just the same.\n\n"
-        "Good to know: call the methods of a pet with a colon, like pet:say(\"hi\"). They return false when the pet is busy. Never write a loop that waits: use cw.after, cw.every, or cw.run with cw.wait. There is no io, os, network, clicking or typing. If you cannot make pictures, draw with g.disc, g.line, g.box or cw.sprite instead. Errors show up on the Mods page in the settings, with the line.\n\n"
+        "Good to know: call the methods of a pet with a colon, like pet:say(\"hi\"). They return false when the pet is busy. Never write a loop that waits: use cw.after, cw.every, or cw.run with cw.wait. There is no io, os, network or clicking; on Windows, cw.keys() reads the keyboard while the mod runs, also when another app is in front, so offer a setting to turn keyboard controls off. If you cannot make pictures, draw with g.disc, g.line, g.box or cw.sprite instead. Errors show up on the Mods page in the settings, with the line.\n\n"
         "How to answer: finish the whole mod, every file complete, nothing left out and no \"add this later\". Go through each call once more before you give it to me: does the guide have it, with these arguments? A small mod with no pictures can be a single file, name.lua. For many things on the screen use cw.thing, for a performance of one pet use pet:act.\n\n");
     ui_raw(&t, line, strlen(line));
     const char *g = (const char *)MOD_README; size_t gn = sizeof MOD_README; for (size_t i = 0; i + 20 < gn; i++) if (!memcmp(g + i, "\n---\nMods run on Lua", 20)) { gn = i; break; }

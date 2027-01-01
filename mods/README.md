@@ -66,7 +66,7 @@ whether the zip holds the folder or the files themselves. Names of files may hav
 
 ## What a mod can't do
 
-No files, no internet, no programs, no clicking or typing, no window titles, nothing you wrote elsewhere. So trying out somebody's mod
+No files, no internet, no programs, no clicking and no window titles. On Windows, `cw.keys()` reads the keyboard while the mod runs, also when another app is in front, so a mod that listens to keys should offer a setting to turn that off. So trying out somebody's mod
 can't hurt your computer; the worst it can do is annoy you. A mod that gets stuck or eats too much memory (32 MB) is stopped and
 the pets carry on.
 
@@ -534,11 +534,12 @@ Now "can you juggle?" works. **Pets can do things** has to be on in Pet AI. Up t
 | `cw.screen()` | `.left .top .right .bottom .width .height` |
 | `cw.windows()` | the places to stand on: a list of `.left .right .y` |
 | `local x, y = cw.mouse()` | |
+| `cw.keys()` | keys held now as `true` fields: `A`..`Z`, `LEFT`, `RIGHT`, `UP`, `DOWN`, `SPACE`, `SHIFT`, `ENTER`, `ESC`, `CTRL`, `TAB`. Works while the mod runs, also when another app is in front (Windows only) |
 | `cw.gravity(1)` `cw.bounce(1)` `cw.speed(1)` | gravity 0 to 5, bounce 0 to 2.4, speed 0.05 to 1. Without a number: what it is. `cw.gravity(false)` gives it back to the user |
 | `cw.notify("title", "text")` | a notification, one a minute at most (not on Android) |
 | `cw.send(name, text)` | tells the other mods something: they get it with `cw.on("message", function(name, text, from) end)` |
 | `cw.log(...)` or `print(...)` | a line in the mod's log |
-| `cw.version` `cw.api` | of Clockwise; `cw.api` is 5 (pictures came with 2; flying, things, explosions, sounds and health with 3; hands, own poses, weapons, blood, `cw.near`, `cw.ray` and messages with 4; copies, sizes, clicks, beams, `p:special`, `p:perform`, `cw.wait_until` and sub-menus with 5) |
+| `cw.version` `cw.api` | of Clockwise; `cw.api` is 7 (pictures came with 2; flying, things, explosions, sounds and health with 3; hands, own poses, weapons, blood, `cw.near`, `cw.ray` and messages with 4; copies, sizes, clicks, beams, `p:special`, `p:perform`, `cw.wait_until` and sub-menus with 5; dragging things and text boxes with 6; `cw.keys()` on Windows with 7) |
 
 From Lua itself there are `string`, `table`, `math`, `utf8`, `coroutine`, `pcall`, `load` for text, and so on, but no `io` or `os`.
 

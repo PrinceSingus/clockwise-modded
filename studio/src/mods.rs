@@ -224,7 +224,7 @@ pub fn page(app: &mut App, ui: &mut Ui) {
             }
         }
     });
-    ui.add(egui::Label::new(dim("A mod is a .zip, a folder or a small .lua file that teaches your friends something new. Copy AI prompt gives you a text for ChatGPT, Claude or another AI, so that it can make one for you. Mods can do anything with the pets and nothing with your computer: no files, no internet, no clicking or typing.")).wrap());
+    ui.add(egui::Label::new(dim("A mod is a .zip, a folder or a small .lua file that teaches your friends something new. Copy AI prompt gives you a text for ChatGPT, Claude or another AI, so that it can make one for you. Mods can do anything with the pets and nothing with your computer: no files, no internet and no clicking. A mod can read the keyboard while it runs; turn off its keyboard setting if it has one.")).wrap());
     ui.add_space(6.0);
     let mods = app.state["mods"].as_array().cloned().unwrap_or_default();
     if mods.is_empty() {
