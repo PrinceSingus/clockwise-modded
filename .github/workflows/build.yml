@@ -503,12 +503,10 @@ jobs:
           - Others: [Windows on ARM](URL/Clockwise-windows-arm64.zip), Windows installer [x64](URL/Clockwise-windows-installer-x64.zip) or [ARM](URL/Clockwise-windows-installer-arm64.zip), [Haiku](URL/Clockwise-Haiku.zip), [web](URL/Clockwise-web-wasm.zip), [Windows Phone](URL/Clockwise-windows-phone-arm.appx) (needs sideloading)
 
           **New in this version**
-          - **See what they remember**: on the Edit personality page (also the See button next to Memory files), on Android too
-          - A friend who stiffened up in your hand can be grabbed and flopped again while still falling
-          - **Pet AI**: they know all the other friends, including the ones who are away
-          - **Bring all friends** now warns you about lag and offers to bring just half, and sending everyone away stops it
-          - **Character files carry their personality**: Export puts what you wrote under Edit personality into the .clockchar
-          - From 4.4: platforms for mods. From 4.3: PS4, pets on top of windows on Android and DeX, Cen's helmet cracks
+          - **Cici's ears are alive**: they bounce, flop over, fold back when she is scared and twitch, in her own look
+          - Friends only say they were in the middle of something if you throw them during a real Pet AI job
+          - **Mods**: `cw.keys()` tells which game keys are held (arrows, WASD and space, no others; not on Android)
+          - From 4.5: see what they remember, a lag warning on Bring all friends, character files with a personality. From 4.4: platforms for mods
 
           **First run**
           - Android: allow installing from that source, open the app and press Allow in the red Permissions tab. Coming from 3.5 or older, uninstall that one first, one last time: from now on it updates itself.
