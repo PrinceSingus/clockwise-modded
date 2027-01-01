@@ -63,6 +63,7 @@ int main(int c, char **v)
         for (int i = 0; i < WHO_COUNT; i++) if (g_pets[i].alive) despawn(&g_pets[i]);
         spawn(w, NULL); Pet *p = &g_pets[w]; rest(7); for (int i = 0; i < 3; i++) if (!MIDDLE[w][i] || !MIDDLE[w][i][0]) mute++;
         frame(); g_task_who = w; g_nsaid = 0; int x = (int)p->px, y = (int)(p->py - stand_height(p) / 2);
+        { int st = p->st; g_task_who = -1; p->st = ST_WAVE; p->mid = 1; step(p); OK(!p->mid); p->st = st; g_task_who = w; }      /* only a job for the AI counts */
         p->mid = 0; step(p); OK(p->mid); press(p, x, y); for (int f = 0; f < 14; f++) { g_cx += 45; g_cy -= 12; frame(); } g_nsaid = 0; release(p);
         int hit = 0; for (int i = 0; i < 3; i++) if (!wcscmp(g_said, MIDDLE[w][i])) hit = 1; if (!hit) { mute++; printf("%ls said \"%ls\"\n", CHARS[w].name, g_said); }
     }

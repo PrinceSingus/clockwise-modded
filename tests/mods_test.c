@@ -304,12 +304,15 @@ static void boss_mod(void)
     run(1); OK(g_shake_x || g_shake_y); run(3); OK(!g_shake_x && !g_shake_y); OK(!m->err[0]); if (m->err[0]) printf("%s\n", m->err);
     free(cw_ui_call("modtog\nboss")); run(1); free(cw_ui_call("moddel\nboss"));
 }
+static unsigned tkeys(void) { return 1u | 1u << 4 | 1u << 8; }        /* left, W and space */
 int main(int c, char **v)
 {
     setvbuf(stdout, NULL, _IOLBF, 0); snprintf(g_dir, sizeof g_dir, "%s", c > 1 ? v[1] : "/tmp/cw-mods"); int seed = c > 2 ? atoi(v[2]) : 1, secs = c > 3 ? atoi(v[3]) : 20; char *u;
     srand(seed); work_r = SW; work_b = WORK_B; nwins = 0; core_init(); g_size = SIZE_MEDIUM; bl_init(&g_blood, SW, WORK_B, 1.0f); refresh_plats(); g_cx = 5; g_cy = 5; ai_load();
     spawn(WHO_TREY, NULL); spawn(WHO_KAI, NULL); spawn(WHO_BREAD, NULL); run(6);
     OK(g_mod_ready);
+    { g_plat_keys = tkeys; lua_State *L = luaL_newstate(); luaL_requiref(L, "_G", luaopen_base, 1); lua_pushcfunction(L, mc_keys); lua_setglobal(L, "K");
+      OK(!luaL_dostring(L, "local k=K(); assert(k.left and k.space and k.w and not k.right and not k.up and not k.a); local n=0; for _ in pairs(k) do n=n+1 end assert(n==9)")); g_plat_keys = NULL; OK(!luaL_dostring(L, "for _,v in pairs(K()) do assert(v==false) end")); lua_close(L); }
     /* the built-in one is there from the start and switched off. Deleted, it stays away until it is asked for; an old one of ours is replaced, a changed one is not */
     { Mod *b = get("p80"); char q[400]; size_t k; OK(g_nmod == 3 && b && !b->on && !b->L && strstr(b->name, "P-80")); mod_root(q, sizeof q, "p80.zip"); OK(mod_stamp(q));
       free(cw_ui_call("moddel\np80")); mods_builtin(); mods_scan(); OK(!mod_stamp(q)); int x = -1, n = 0; for (int i = 0; i < MOD_EXAMPLES; i++) if (MOD_EXAMPLE[i].built) { x = i; n++; } OK(n == 3);

@@ -108,7 +108,6 @@ static void tail_tick(Pet *p)
     g_ft.rx = rx; g_ft.ry = ry; g_ft.fi = fi;
     unsigned key = (unsigned)lround(g_ft.puff * 16); for (int i = 2; i <= FT_N; i++) key = key * 31u + (unsigned)(int)lround((g_ft.x[i] - rx) * 1.6) * 7u + (unsigned)(int)lround((g_ft.y[i] - ry) * 1.6); if (key != g_ft.shown) { g_ft.shown = key; p->gen++; }
 }
-static uint32_t ft_over(uint32_t top, uint32_t D) { unsigned ia = 255 - (top >> 24); uint32_t o = 0; for (int k = 0; k < 32; k += 8) { unsigned v = (top >> k & 255) + ((D >> k & 255) * ia + 127) / 255; o |= (uint32_t)(v > 255 ? 255 : v) << k; } return o; }
 /* behind whatever is in the picture. The root is at (x0, y0) there, and the picture is turned by ang against the world. note: what does not fit is reported (out_of) */
 static void tail_draw(Pet *p, uint32_t *dst, int W, int H, const int clip[4], double x0, double y0, double ang, int note)
 {

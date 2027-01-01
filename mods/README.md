@@ -534,6 +534,7 @@ Now "can you juggle?" works. **Pets can do things** has to be on in Pet AI. Up t
 | `cw.screen()` | `.left .top .right .bottom .width .height` |
 | `cw.windows()` | the places to stand on: a list of `.left .right .y` |
 | `local x, y = cw.mouse()` | |
+| `local k = cw.keys()` | which game keys are held: `k.left`, `k.right`, `k.up`, `k.down`, `k.w`, `k.a`, `k.s`, `k.d`, `k.space`. No other keys can be read. Always false on Android, where there is no keyboard to read |
 | `cw.gravity(1)` `cw.bounce(1)` `cw.speed(1)` | gravity 0 to 5, bounce 0 to 2.4, speed 0.05 to 1. Without a number: what it is. `cw.gravity(false)` gives it back to the user |
 | `cw.notify("title", "text")` | a notification, one a minute at most (not on Android) |
 | `cw.send(name, text)` | tells the other mods something: they get it with `cw.on("message", function(name, text, from) end)` |

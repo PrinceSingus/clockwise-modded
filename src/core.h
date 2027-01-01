@@ -1790,6 +1790,10 @@ static void present_limbs(Pet *p)
         }
     }
     if (minx > maxx) return;
+    if (has_ears(p)) {                                  /* ears that are drawn on stick out of the head */
+        double hx, hy, e = 48 * p->s; body_point(p, L_HEAD, FS(p)->joint[p->rb_fi & 1][limb_pose_frame(p)][J_H][0] * 0.1 * p->s, FS(p)->joint[p->rb_fi & 1][limb_pose_frame(p)][J_H][1] * 0.1 * p->s, &hx, &hy);
+        minx = fmin(minx, hx - e); maxx = fmax(maxx, hx + e); miny = fmin(miny, hy - e); maxy = fmax(maxy, hy + e);
+    }
     int need_w = (int)ceil(maxx - minx) + 12 + 160, need_h = (int)ceil(maxy - miny) + 12 + 160;     /* + slack to move around in */
     /* quantised canvas with hysteresis: the X window is only resized when it really must be */
     if (need_w > p->rd_cw || need_w * 2 < p->rd_cw) p->rd_cw = (need_w + 63) / 64 * 64;
@@ -3907,15 +3911,9 @@ static void begin_bye(Pet *p)
     say(p, pick(CHARS[p->who].bye), g_leaving ? 80 : 40);
 }
 
-/* is he in the middle of something that he would mind being pulled out of? */
-static int doing_something(const Pet *p)
-{
-    return p->uq || on_task(p) || p->partner >= 0 || p->climb_kind || p->edge_pending || p->st == ST_TALK || p->st == ST_HUG || p->st == ST_CHASE || p->st == ST_FLEE || p->st == ST_CARRY ||
-           p->st == ST_EVENT || p->st == ST_BRIDGE || p->st == ST_WAVE || p->st == ST_WHANG;
-}
 static void step(Pet *p)
 {
-    if (!p->pressed && !p->dragging) p->mid = doing_something(p);          /* (as it was before he was touched) */
+    if (!p->pressed && !p->dragging) p->mid = on_task(p);          /* only a job for the AI counts as being in the middle of something (as it was before he was touched) */
     /* drag can also start from polled pointer position (in case motion
        events were not delivered to us, e.g. pointer over another client) */
     if (p->pressed && !p->dragging && p->st != ST_BYE) {

@@ -646,6 +646,7 @@ cw.spawn = M(function(name) local p = cw.pet(name); return p and C.act(p.id, "sp
 function Pet.spawn(p) return cw.spawn(p) end
 function cw.screen() local l, t, r, b = C.screen(); return { left = l, top = t, right = r, bottom = b, width = r - l, height = b - t } end
 function cw.mouse() return C.mouse() end
+function cw.keys() return C.keys() end
 function cw.windows() local l = C.windows(); return l end
 -- platforms of a mod's own: only their top is solid (one way), so they can be jumped up through
 local Platform = {}; Platform.__index = Platform

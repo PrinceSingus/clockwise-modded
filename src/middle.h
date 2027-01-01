@@ -1,4 +1,4 @@
-/* What they say when they are thrown in the middle of something: their game, a talk, a climb, a job for the user. In the way each of them talks. */
+/* What they say when they are thrown in the middle of a job for the AI, and only then. In the way each of them talks. */
 #pragma once
 static const wchar_t *const MIDDLE[WHO_CUSTOM0][3] = {
 [WHO_CLOCKWISE] = { L"h,ey i was i,n the m,iddle of th,at!!", L"i f,inally did s,omething and y,ou d,o this ;-;", L"o,ye!! i w,as b,usy" },

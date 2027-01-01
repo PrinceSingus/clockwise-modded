@@ -796,6 +796,14 @@ static int pointer_state(int *x, int *y)
     if (y) *y = ry;
     return (int)m;
 }
+#ifdef CW_MODS
+static unsigned game_keys(void)      /* for cw.keys() of the mods: these nine and no others. (Wayland only tells it while an X program has the keyboard) */
+{
+    static const KeySym K[9] = { XK_Left, XK_Right, XK_Up, XK_Down, XK_w, XK_a, XK_s, XK_d, XK_space }; char m[32]; unsigned b = 0; XQueryKeymap(dpy, m);
+    for (int i = 0; i < 9; i++) { int c = XKeysymToKeycode(dpy, K[i]); if (c && (m[c >> 3] >> (c & 7) & 1)) b |= 1u << i; }
+    return b;
+}
+#endif
 static void pointer_pos(int *x, int *y)
 {
     int b = pointer_state(x, y);
@@ -1795,6 +1803,9 @@ int main(int argc, char **argv)
     srand((unsigned)(time(NULL) ^ (getpid() << 8)));
     bl_seed_state ^= (uint32_t)time(NULL) * 2654435761u;
     read_monitors();
+#ifdef CW_MODS
+    g_plat_keys = game_keys;
+#endif
     core_init();
     sound_init();
     if (ini_get(L"General", L"size", -1) < 0) g_size = SIZE_BIG;       /* Big until another size is picked */
