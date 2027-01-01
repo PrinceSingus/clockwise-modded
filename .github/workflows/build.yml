@@ -150,6 +150,7 @@ jobs:
           cc -O2 -w -DCW_CURSOR_GRAB -Isrc tests/double_test.c $R -o doubles &
           cc -g -O1 -w -fsanitize=address,undefined -fno-sanitize=shift,alignment -DCW_AI -DCW_CURSOR_GRAB -Isrc tests/keyboard_test.c $R -o keys &
           wait
+          cc -w -Isrc tests/http_test.c -o http && timeout 30 ./http
           ./props > props.log || { grep -a "CUT\|could not" props.log; exit 1; }
           seq 0 12 | xargs -P 4 -I{} sh -c './special "" 1 1 {} > special{}.log' || { grep -ahE '^seed|WRONG|bad|rror' special*.log; exit 1; }
           ./rope_small > rope_small.log && ./rope_big > rope_big.log && cmp rope_small.log rope_big.log
@@ -503,6 +504,7 @@ jobs:
           - Others: [Windows on ARM](URL/Clockwise-windows-arm64.zip), Windows installer [x64](URL/Clockwise-windows-installer-x64.zip) or [ARM](URL/Clockwise-windows-installer-arm64.zip), [Haiku](URL/Clockwise-Haiku.zip), [web](URL/Clockwise-web-wasm.zip), [Windows Phone](URL/Clockwise-windows-phone-arm.appx) (needs sideloading)
 
           **New in this version**
+          - **Fixed on Windows**: the Open freeai.com button (and the folder buttons) could open tab after tab until the browser crashed
           - **Cici's ears are alive**: they bounce, flop over, fold back when she is scared and twitch, in her own look
           - Friends only say they were in the middle of something if you throw them during a real Pet AI job
           - **Mods**: `cw.keys()` tells which game keys are held (arrows, WASD and space, no others; not on Android)

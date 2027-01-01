@@ -1427,7 +1427,7 @@ static const char *mods_request(const char *req, const char *body)
 #else
         plat_open_url(p);
 #endif
-    } else if (!strncmp(req, "modhelp", 7)) plat_open_url("https://github.com/gigachadtrey/clockwise-modded/blob/main/mods/README.md");
+    } else if (!strncmp(req, "modhelp", 7)) up_open("https://github.com/gigachadtrey/clockwise-modded/blob/main/mods/README.md");
     else if (!strncmp(req, "modsee", 6)) mods_see(id);
     else if (!strncmp(req, "modunlog", 8)) { int k = 0; for (int i = 0; i < g_mod_logn; i++) if (id[0] && strcmp(g_mod_log[i].mod, id)) g_mod_log[k++] = g_mod_log[i]; g_mod_logn = k; }       /* (without a name: all of it) */
     else if (!strncmp(req, "modreload", 9)) { for (int i = 0; i < g_nmod; i++) { mod_close(&g_mod[i]); g_mod[i].stamp = 0; } mods_files(); mods_scan(); }

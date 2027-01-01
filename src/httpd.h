@@ -141,9 +141,14 @@ static int cw_http_handle(cw_sock s, char *buf, size_t n)
     } else cw_http_reply(s, "404 Not Found", "text/plain", "no", 2);
     return 1;
 }
+static void cw_http_serve(void);
 static void cw_http_poll(void)
 {
-    if (g_http == INVALID_SOCKET) return;
+    static int busy; if (busy || g_http == INVALID_SOCKET) return;      /* opening a page or a folder on Windows runs our timer meanwhile: the request we are in the middle of must not be handled again (a tab for every time) */
+    busy = 1; cw_http_serve(); busy = 0;
+}
+static void cw_http_serve(void)
+{
     for (int i = 0; i < CW_HTTP_CONNS; i++) {
         if (g_conn[i].s != INVALID_SOCKET) continue;
         cw_sock c = accept(g_http, NULL, NULL);
