@@ -98,8 +98,8 @@
     const reason = e.reason;
     if (isClockwise(reason?.stack) || isClockwise(reason?.message)) fail(reason instanceof Error ? reason : new Error(String(reason)));
   });
-  // Clockwise 4.4: clockwise.wasm in pieces (a single upload can hold 8 MB). One stream again for the progress bar.
-  const ENGINE = Array.from({ length: 13 }, (_, i) => 'engine-4.4-' + i + '.bin'), ENGINE_SIZE = 93154164;
+  // Clockwise 4.5: clockwise.wasm in pieces (a single upload can hold 8 MB). One stream again for the progress bar.
+  const ENGINE = Array.from({ length: 13 }, (_, i) => 'engine-4.5-' + i + '.bin'), ENGINE_SIZE = 93155997;
   async function fetchEngine(base) {
     const parts = await Promise.all(ENGINE.map(name => fetch(base + name)));
     const bad = parts.find(part => !part.ok);
