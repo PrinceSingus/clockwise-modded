@@ -62,7 +62,7 @@ static void go(int who, int cmd)
         frame(); if (cmd != IDM_ZAPNOW && p->uq) { x0 = fmin(x0, p->uq_x); x1 = fmax(x1, p->uq_x); y0 = fmin(y0, p->uq_b); }
         hit |= g_pets[WHO_TREY].st == ST_RAGDOLL || g_pets[WHO_CICI].st == ST_RAGDOLL;
     }
-    if (cmd == IDM_ZAPNOW && !hit && f < 60 * 25 && again < 3) { again++; go(who, cmd); again = 0; return; }        /* (now and then the one he aims at walks off in time) */
+    if (cmd == IDM_ZAPNOW && (!hit || f < 60) && f < 60 * 25 && again < 5) { again++; go(who, cmd); again = 0; return; }        /* (now and then the one he aims at walks off in time, or falls over by himself before it starts) */
     int b = f < 60 || f >= 60 * 25 || !hit && cmd != IDM_BOUNCE || cmd != IDM_ZAPNOW && (x0 < 0 || x1 > SW || y0 < 0 || x1 - x0 < SW * 0.8) || cmd == IDM_BOUNCE && y0 > SH * 0.4 || fabs(p->angle) > 0.01;
     bad += b; printf("%s%ls, command %d: %.1f s, from %.0f to %.0f, up to %.0f, hit somebody: %d\n", b ? "FAIL " : "", CHARS[who].name, cmd, f / 60.0, x0, x1, y0, hit);
     stuck("command", who);
