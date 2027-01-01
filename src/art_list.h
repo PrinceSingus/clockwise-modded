@@ -18,7 +18,7 @@
     X(13, MACE, "res/art/mace.bin", 1336565, 792506) \
     X(14, AFFECTION, "res/art/affection.bin", 1389566, 897966) \
     X(15, ELENA, "res/art/elena.bin", 1475863, 880952) \
-    X(16, CICI, "res/art/cici.bin", 1333413, 774098) \
+    X(16, CICI, "res/art/cici.bin", 1044549, 623998) \
     X(17, GABRIELLE, "res/art/gabrielle.bin", 1534775, 895070) \
     X(18, PINK, "res/art/pink.bin", 1892680, 1073180) \
     X(19, PLUMGUBBY, "res/art/plumgubby.bin", 1303219, 846771) \
