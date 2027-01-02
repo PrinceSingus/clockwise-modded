@@ -265,6 +265,14 @@ static void refresh_plats(void)
     EnumWindows(enum_wins, 0);
     RECT wa; if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0)) { work_l = wa.left; work_t = wa.top; work_r = wa.right; work_b = wa.bottom; }
 }
+#ifdef CW_MODS
+static unsigned game_keys(void)      /* for cw.keys() of the mods: these nine and no others */
+{
+    static const int K[9] = { VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, 'W', 'A', 'S', 'D', VK_SPACE }; unsigned b = 0;
+    for (int i = 0; i < 9; i++) if (GetAsyncKeyState(K[i]) & 0x8000) b |= 1u << i;
+    return b;
+}
+#endif
 static void pointer_pos(int *x, int *y) { POINT c; GetCursorPos(&c); *x = c.x; *y = c.y; }
 /* cursor grab (a friend leaps at the pointer and hangs from it / runs off with it) */
 static void cursor_warp(int x, int y) { SetCursorPos(x, y); }
@@ -1440,6 +1448,9 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE prev, LPSTR cmd, int show)
         MessageBoxW(NULL, L"The built-in art is missing or damaged. Please download Clockwise.exe again.", L"Clockwise & family", MB_OK | MB_ICONINFORMATION);
         return 0;
     }
+#ifdef CW_MODS
+    g_plat_keys = game_keys;
+#endif
     core_init();
     if (ini_get(L"General", L"size", -1) < 0) g_size = SIZE_BIG;    /* Big until another size is picked */
     refresh_plats();

@@ -251,6 +251,14 @@ static double mac_k(void)
 static NSRect cocoa_rect(int x, int y, int w, int h) { double k = mac_k(); return NSMakeRect(x / k, primary_height() - (y + h) / k, w / k, h / k); }
 static NSPoint cocoa_point(double x, double y) { double k = mac_k(); return NSMakePoint(x / k, primary_height() - y / k); }
 static CGPoint cg_point(double x, double y) { double k = mac_k(); return CGPointMake(x / k, y / k); }
+#ifdef CW_MODS
+static unsigned game_keys(void)      /* for cw.keys() of the mods: these nine and no others */
+{
+    static const CGKeyCode K[9] = { 123, 124, 126, 125, 13, 0, 1, 2, 49 }; unsigned b = 0;
+    for (int i = 0; i < 9; i++) if (CGEventSourceKeyState(kCGEventSourceStateCombinedSessionState, K[i])) b |= 1u << i;
+    return b;
+}
+#endif
 static void pointer_pos(int *x, int *y)
 {
     NSPoint m = [NSEvent mouseLocation];
@@ -1383,6 +1391,9 @@ int main(int argc, char **argv)
         static id activity;
         activity = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiatedAllowingIdleSystemSleep | NSActivityLatencyCritical
                                                                 reason:@"desktop pets animation"];
+#ifdef CW_MODS
+        g_plat_keys = game_keys;
+#endif
         core_init();
         {   void (^onkey)(NSEvent *) = ^(NSEvent *e) { if (e.keyCode == 15 && !e.isARepeat) dispatch_async(dispatch_get_main_queue(), ^{ rope_key(); }); };     /* R, whatever app has the keyboard */
             [NSEvent addGlobalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:onkey];

@@ -530,24 +530,28 @@ static int mc_screen(lua_State *L)
     for (int i = 0; i < WHO_COUNT; i++) if (g_pets[i].alive) { l = g_pets[i].work_l; t = g_pets[i].work_t; r = g_pets[i].work_r; b = g_pets[i].work_b; break; }
     lua_pushnumber(L, l); lua_pushnumber(L, t); lua_pushnumber(L, r); lua_pushnumber(L, b); return 4;
 }
-static int mc_mouse(lua_State *L) { int x, y; pointer_pos(&x, &y); lua_pushinteger(L, x); lua_pushinteger(L, y); return 2; }
-static int mc_keys(lua_State *L)                                    /* keys held now: A-Z and a few named ones */
+/* cw.keys(): the game keys are bits set by each front end in g_plat_keys. On Windows, A-Z and a few named keys are also
+ * readable while the mod runs, so desktop games keep their controls when another window is in front. */
+static unsigned (*g_plat_keys)(void);
+static int mc_keys(lua_State *L)
 {
-    lua_newtable(L);
+    static const char *const K[] = { "left", "right", "up", "down", "w", "a", "s", "d", "space" };
+    unsigned b = g_plat_keys ? g_plat_keys() : 0; lua_createtable(L, 0, 9);
+    for (int i = 0; i < 9; i++) { lua_pushboolean(L, (b >> i) & 1); lua_setfield(L, -2, K[i]); }
 #ifdef _WIN32
-    /* keys work wherever the user is, so a desktop game does not stop when another window has focus */
     for (int i = 0; i < 26; i++) if (GetAsyncKeyState('A' + i) & 0x8000) {
         char n[2] = { (char)('A' + i), 0 };
         lua_pushboolean(L, 1); lua_setfield(L, -2, n);
     }
-    static const struct { const char *name; int vk; } K[] = {
+    static const struct { const char *name; int vk; } E[] = {
         { "LEFT", VK_LEFT }, { "RIGHT", VK_RIGHT }, { "UP", VK_UP }, { "DOWN", VK_DOWN },
         { "SPACE", VK_SPACE }, { "SHIFT", VK_SHIFT }, { "ENTER", VK_RETURN }, { "ESC", VK_ESCAPE }, { "CTRL", VK_CONTROL }, { "TAB", VK_TAB }, { NULL, 0 }
     };
-    for (int i = 0; K[i].name; i++) if (GetAsyncKeyState(K[i].vk) & 0x8000) { lua_pushboolean(L, 1); lua_setfield(L, -2, K[i].name); }
+    for (int i = 0; E[i].name; i++) if (GetAsyncKeyState(E[i].vk) & 0x8000) { lua_pushboolean(L, 1); lua_setfield(L, -2, E[i].name); }
 #endif
     return 1;
 }
+static int mc_mouse(lua_State *L) { int x, y; pointer_pos(&x, &y); lua_pushinteger(L, x); lua_pushinteger(L, y); return 2; }
 static int mc_channels(lua_State *L)                                /* how many sounds can play at once */
 {
 #ifdef _WIN32
@@ -1445,7 +1449,7 @@ static const char *mods_request(const char *req, const char *body)
 #else
         plat_open_url(p);
 #endif
-    } else if (!strncmp(req, "modhelp", 7)) plat_open_url("https://github.com/gigachadtrey/clockwise-modded/blob/main/mods/README.md");
+    } else if (!strncmp(req, "modhelp", 7)) up_open("https://github.com/gigachadtrey/clockwise-modded/blob/main/mods/README.md");
     else if (!strncmp(req, "modsee", 6)) mods_see(id);
     else if (!strncmp(req, "modunlog", 8)) { int k = 0; for (int i = 0; i < g_mod_logn; i++) if (id[0] && strcmp(g_mod_log[i].mod, id)) g_mod_log[k++] = g_mod_log[i]; g_mod_logn = k; }       /* (without a name: all of it) */
     else if (!strncmp(req, "modreload", 9)) { for (int i = 0; i < g_nmod; i++) { mod_close(&g_mod[i]); g_mod[i].stamp = 0; } mods_files(); mods_scan(); }

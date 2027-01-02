@@ -710,7 +710,7 @@ static void acc_draw(Pet *p, uint32_t *dst, int dw, int dh, int stride, float hx
     float k = 0.1f * (float)p->s;
     wear_draw(p->wear, p->wear_kind, SLOT_COUNT, dst, dw, dh, stride, fs->acc_r10 * k, fs->acc_top10 * k, fs->acc_eye10 * k,
               fi ? 1.0f : -1.0f, hx, hy, ux, uy, nx, ny, dnx, dny);
-    if (has_ears(p) && p->wear[SLOT_HEAD].px) ears_draw(p, dst, dw, dh, stride, hx, hy, ux, uy, fi);
+    if (has_ears(p)) ears_draw(p, dst, dw, dh, stride, hx, hy, ux, uy, fi);
 }
 static void unit2(float *x, float *y)
 {
@@ -778,7 +778,7 @@ static void posed_pt(Pet *p, int fi, int fr, int body, float *x, float *y)
     const float *m = p->xhd[fi][fr - F_COUNT] + (body ? 4 : 0), a = *x, b = *y; if (m[0] == 0 && m[1] == 0) return;
     *x = m[0] * a - m[1] * b + m[2]; *y = m[1] * a + m[0] * b + m[3];
 }
-static int has_extras(Pet *p) { return p->nwounds || p->wear[0].px || p->wear[1].px || p->wear[2].px; }
+static int has_extras(Pet *p) { return p->nwounds || p->set == SET_CICI || p->wear[0].px || p->wear[1].px || p->wear[2].px; }
 
 static void need_frame(Pet *p, int fi, int i);      /* poses are drawn when first used */
 static void uq_draw(Pet *p, uint32_t *buf, int fr);   /* uniques.h: the props of its own action */
@@ -1661,7 +1661,7 @@ static void limbs_extras(Pet *p, uint32_t *buf, int W, int H, int ox, int oy, co
             g_oil = oily(p); wound_draw(buf, W, clip, &p->wounds[i], x, y, (float)p->s); g_oil = 0;
         }
     }
-    if (p->wear[0].px || p->wear[1].px || p->wear[2].px) {
+    if (has_extras(p)) {      /* (Cici's ears too) */
         int fi = p->rb_fi & 1, fr = limb_pose_frame(p);
         const short (*j)[2] = FS(p)->joint[fi][fr];
         double k = 0.1 * p->s, hx, hy, nhx, nhy, nx, ny, px_, py_;
@@ -1790,6 +1790,10 @@ static void present_limbs(Pet *p)
         }
     }
     if (minx > maxx) return;
+    if (has_ears(p)) {                                  /* ears that are drawn on stick out of the head */
+        double hx, hy, e = 48 * p->s; body_point(p, L_HEAD, FS(p)->joint[p->rb_fi & 1][limb_pose_frame(p)][J_H][0] * 0.1 * p->s, FS(p)->joint[p->rb_fi & 1][limb_pose_frame(p)][J_H][1] * 0.1 * p->s, &hx, &hy);
+        minx = fmin(minx, hx - e); maxx = fmax(maxx, hx + e); miny = fmin(miny, hy - e); maxy = fmax(maxy, hy + e);
+    }
     int need_w = (int)ceil(maxx - minx) + 12 + 160, need_h = (int)ceil(maxy - miny) + 12 + 160;     /* + slack to move around in */
     /* quantised canvas with hysteresis: the X window is only resized when it really must be */
     if (need_w > p->rd_cw || need_w * 2 < p->rd_cw) p->rd_cw = (need_w + 63) / 64 * 64;
@@ -3907,15 +3911,9 @@ static void begin_bye(Pet *p)
     say(p, pick(CHARS[p->who].bye), g_leaving ? 80 : 40);
 }
 
-/* is he in the middle of something that he would mind being pulled out of? */
-static int doing_something(const Pet *p)
-{
-    return p->uq || on_task(p) || p->partner >= 0 || p->climb_kind || p->edge_pending || p->st == ST_TALK || p->st == ST_HUG || p->st == ST_CHASE || p->st == ST_FLEE || p->st == ST_CARRY ||
-           p->st == ST_EVENT || p->st == ST_BRIDGE || p->st == ST_WAVE || p->st == ST_WHANG;
-}
 static void step(Pet *p)
 {
-    if (!p->pressed && !p->dragging) p->mid = doing_something(p);          /* (as it was before he was touched) */
+    if (!p->pressed && !p->dragging) p->mid = on_task(p);          /* only a job for the AI counts as being in the middle of something (as it was before he was touched) */
     /* drag can also start from polled pointer position (in case motion
        events were not delivered to us, e.g. pointer over another client) */
     if (p->pressed && !p->dragging && p->st != ST_BYE) {

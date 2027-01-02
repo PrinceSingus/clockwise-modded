@@ -129,7 +129,11 @@ static double hang_len(Pet *p)
     int fr = XF_ANIM(AN_SWING, 0), fi = p->facing > 0; need_frame(p, fi, fr);
     const uint32_t *im = p->frm[fi][fr]; const double *h = p->xhand[fi][fr - F_COUNT]; int x = (int)as_x(p), w = (int)(9 * p->s), y = p->fh - 1, on = 0;
     for (; y > 0 && !on; y--) for (int i = x - w; i <= x + w && !on; i++) on = i >= 0 && i < p->fw && (im[(size_t)y * p->fw + i] >> 24) > 127;     /* the lowest solid spot near the middle: a kicking foot is off to the side */
-    return fmin(y - h[1] - 5 * p->s, stand_height(p));
+    double L = fmin(y - h[1] - 5 * p->s, stand_height(p)), r = 9 * p->s;
+    for (double l = L; l > L * 0.4; l -= p->s) {            /* straight below the hand there may be nothing (the legs of a ball are off to one side): then higher up, where there is */
+        int cx = (int)h[0], cy = (int)(h[1] + l), R = (int)r; for (int j = -R; j <= R; j++) for (int i = -R; i <= R; i++) if (i * i + j * j <= R * R && cx + i >= 0 && cx + i < p->fw && cy + j >= 0 && cy + j < p->fh && (im[(size_t)(cy + j) * p->fw + cx + i] >> 24) > 127) return l;
+    }
+    return L;
 }
 /* draw it hanging by that hand from (hx,hy), the body pointing along (ux,uy) away from the hand */
 static void hang_by_hand(Pet *p, int fr, double hx, double hy, double ux, double uy)

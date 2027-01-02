@@ -136,23 +136,11 @@ static void tube(V a, V b, V c, double w, uint32_t col, double ol)
     for (int pass = 0; pass < 2; pass++) { CGContextBeginPath(C); CGContextMoveToPoint(C, a.x, a.y); CGContextAddLineToPoint(C, b.x, b.y); CGContextAddLineToPoint(C, c.x, c.y); CGContextSetLineWidth(C, w + (pass ? 0 : 2 * ol)); strokec(pass ? col : C_OUT); CGContextStrokePath(C); }
 }
 static V mix(V a, V b, double t) { V r = { a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t }; return r; }
-static void ear(int k)
-{
-    CGContextSaveGState(C);
-    if (k) { CGContextTranslateCTM(C, 9.6, -10); CGContextRotateCTM(C, D2R(38)); CGContextScaleCTM(C, -1, 1); }
-    else { CGContextTranslateCTM(C, -9.4, -10); CGContextRotateCTM(C, D2R(-7)); }
-    /* tuft, ear, dark tip, white fluff inside */
-    m(-1, -26); q(-2.6, -31, -6.4, -31.4); q(-4.4, -29.4, -5.4, -28); q(-3, -28.4, -2.4, -26); shape(C_FUR, 0.8);
-    m(-5.4, 4); q(-6.4, -14, -1.6, -27.4); q(5, -17, 6, 4); shape(C_ORG, OL);
-    m(-5.2, -12.8); q(-4.4, -20, -1.6, -27.2); q(2, -21.4, 4.2, -13.6); l(2.6, -15.4); l(1.2, -12.4); l(-0.6, -16); l(-2.4, -12.4); l(-3.8, -14.8); clipped(C_BRN);
-    m(-2.8, 1); l(-4, -2); l(-2.4, -2.4); l(-3.4, -5); l(-1.8, -5); q(-1.6, -13, -0.6, -18.6); q(2.4, -12, 3, -5.4); l(4.4, -4.4); l(3.4, -2.6); l(4.6, -0.6); l(3.6, 1); shape(C_FUR, 0.55);
-    CGContextRestoreGState(C);
-}
 static void draw_head(const Pose *P, const Skel *s)
 {
     if (ONLY >= 0 && ONLY != P_HEAD) return;
     in_head(s); int e = P->expr;
-    ear(1); ear(0);
+    /* her ears are alive: src/catears.h draws them */
     /* fluff behind the box and the two bottom flaps */
     m(13, -6); l(18.4, -4); l(16.6, -1.6); l(18, 1); l(13, 1.6); shape(C_ORG, 0.8); m(-13, -7); l(-18, -4); l(-15.6, -3); l(-17, 0); l(-13, 0); shape(C_ORG, 0.8);
     m(-13, 11.6); l(-21.6, 17.2); l(-18.2, 20.4); l(-11, 13.4); shape(C_BOX, OL); ink(-13, 13, -16, 15.6, -19.8, 18.8, 0.8);

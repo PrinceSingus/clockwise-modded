@@ -534,13 +534,13 @@ Now "can you juggle?" works. **Pets can do things** has to be on in Pet AI. Up t
 | `cw.screen()` | `.left .top .right .bottom .width .height` |
 | `cw.windows()` | the places to stand on: a list of `.left .right .y` |
 | `local x, y = cw.mouse()` | |
-| `cw.keys()` | keys held now as `true` fields: `A`..`Z`, `LEFT`, `RIGHT`, `UP`, `DOWN`, `SPACE`, `SHIFT`, `ENTER`, `ESC`, `CTRL`, `TAB`. Works while the mod runs, also when another app is in front (Windows only) |
-| `cw.channels()` | how many sounds can play at once: 32 on Windows builds with the mixer, 1 on older engines. A mod can use it to check whether `cw.sound` will cut a looping sound |
+| `local k = cw.keys()` | which game keys are held: `k.left`, `k.right`, `k.up`, `k.down`, `k.w`, `k.a`, `k.s`, `k.d`, `k.space`. Always false on Android, where there is no keyboard to read. On Windows, keys held now are also `true` fields: `A`..`Z`, `LEFT`, `RIGHT`, `UP`, `DOWN`, `SPACE`, `SHIFT`, `ENTER`, `ESC`, `CTRL`, `TAB`, also when another app is in front |
+| `cw.channels()` | how many sounds can play at once: 32 on the Windows build with the mixer, 1 on older engines. A mod can use it to check whether `cw.sound` will cut a looping sound |
 | `cw.gravity(1)` `cw.bounce(1)` `cw.speed(1)` | gravity 0 to 5, bounce 0 to 2.4, speed 0.05 to 1. Without a number: what it is. `cw.gravity(false)` gives it back to the user |
 | `cw.notify("title", "text")` | a notification, one a minute at most (not on Android) |
 | `cw.send(name, text)` | tells the other mods something: they get it with `cw.on("message", function(name, text, from) end)` |
 | `cw.log(...)` or `print(...)` | a line in the mod's log |
-| `cw.version` `cw.api` | of Clockwise; `cw.api` is 7 (pictures came with 2; flying, things, explosions, sounds and health with 3; hands, own poses, weapons, blood, `cw.near`, `cw.ray` and messages with 4; copies, sizes, clicks, beams, `p:special`, `p:perform`, `cw.wait_until` and sub-menus with 5; dragging things and text boxes with 6; `cw.keys()` on Windows with 7) |
+| `cw.version` `cw.api` | of Clockwise; `cw.api` is 7 (pictures came with 2; flying, things, explosions, sounds and health with 3; hands, own poses, weapons, blood, `cw.near`, `cw.ray` and messages with 4; copies, sizes, clicks, beams, `p:special`, `p:perform`, `cw.wait_until` and sub-menus with 5; dragging things and text boxes with 6; `cw.keys()` and `cw.channels()` with 7) |
 
 From Lua itself there are `string`, `table`, `math`, `utf8`, `coroutine`, `pcall`, `load` for text, and so on, but no `io` or `os`.
 

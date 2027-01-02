@@ -1951,7 +1951,7 @@ static const char *ai_request(const char *req, const char *body)
     else if (!strncmp(req, "aistop", 6) || !strncmp(req, "aino", 4)) { if (g_ai.phase != AP_IDLE) { ai_end(); ai_say(ai_pet(), "okay, stopping"); } }
     else if (!strncmp(req, "aifolder", 8)) mem_folder();
     else if (!strncmp(req, "aiforget", 8)) mem_forget();
-    else if (!strncmp(req, "aisite", 6)) plat_open_url("https://www.freeai.com/");
+    else if (!strncmp(req, "aisite", 6)) up_open("https://www.freeai.com/");
     return NULL;
 }
 /* ------------------------------------------------------------------ the right-click menu's side, for the front ends */
