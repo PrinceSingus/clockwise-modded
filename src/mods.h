@@ -548,6 +548,15 @@ static int mc_keys(lua_State *L)                                    /* keys held
 #endif
     return 1;
 }
+static int mc_channels(lua_State *L)                                /* how many sounds can play at once */
+{
+#ifdef _WIN32
+    lua_pushinteger(L, 32);
+#else
+    lua_pushinteger(L, 1);
+#endif
+    return 1;
+}
 static int mc_windows(lua_State *L)                                 /* where they can stand: places only, never what the windows are */
 {
     lua_newtable(L);
@@ -1031,7 +1040,7 @@ static int mod_boot(lua_State *L)                                   /* (protecte
 {
     static const luaL_Reg LIB[] = { { LUA_GNAME, luaopen_base }, { LUA_COLIBNAME, luaopen_coroutine }, { LUA_TABLIBNAME, luaopen_table }, { LUA_STRLIBNAME, luaopen_string }, { LUA_MATHLIBNAME, luaopen_math }, { LUA_UTF8LIBNAME, luaopen_utf8 }, { NULL, NULL } };
     static const luaL_Reg F[] = { { "count", mc_count }, { "name", mc_name }, { "id", mc_id }, { "busy", mc_busy }, { "version", mc_version }, { "who", mc_who }, { "list", mc_list }, { "known", mc_known }, { "settable", mc_settable },
-        { "get", mc_get }, { "set", mc_set }, { "say", mc_say }, { "act", mc_act }, { "shot", mc_shot }, { "blood", mc_blood }, { "send", mc_send }, { "wear", mc_wear }, { "chat", mc_chat }, { "screen", mc_screen }, { "mouse", mc_mouse }, { "keys", mc_keys }, { "windows", mc_windows }, { "platform", mc_platform }, { "standing", mc_standing }, { "parts", mc_parts }, { "clock", mc_clock }, { "log", mc_log },
+        { "get", mc_get }, { "set", mc_set }, { "say", mc_say }, { "act", mc_act }, { "shot", mc_shot }, { "blood", mc_blood }, { "send", mc_send }, { "wear", mc_wear }, { "chat", mc_chat }, { "screen", mc_screen }, { "mouse", mc_mouse }, { "keys", mc_keys }, { "channels", mc_channels }, { "windows", mc_windows }, { "platform", mc_platform }, { "standing", mc_standing }, { "parts", mc_parts }, { "clock", mc_clock }, { "log", mc_log },
         { "json", mc_json }, { "world", mc_world }, { "notify", mc_notify }, { "want", mc_want }, { "menu", mc_menu }, { "tool", mc_tool }, { "save", mc_save }, { "saved", mc_saved }, { "file", mc_file }, { "draw", md_draw }, { "text", md_text },
         { "pixels", md_pixels }, { "body", mc_body }, { "image", mc_image }, { "picture", md_picture }, { "attach", mc_attach }, { "failed", mc_failed }, { "skin", mc_skin }, { "quiet", mc_quiet }, { "volume", mc_volume }, { "alpha", mc_alpha }, { "shake", mc_shake }, { "character", mc_character }, { "thing", mc_thing }, { "tap", mc_tap }, { "input", mc_input }, { "copy", mc_copy }, { "resize", mc_resize }, { "special", mc_special }, { "sound", mc_sound }, { "size", mc_size }, { "named", mc_named }, { NULL, NULL } };
     for (const luaL_Reg *l = LIB; l->func; l++) { luaL_requiref(L, l->name, l->func, 1); lua_pop(L, 1); }

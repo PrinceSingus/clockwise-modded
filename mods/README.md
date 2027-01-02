@@ -535,6 +535,7 @@ Now "can you juggle?" works. **Pets can do things** has to be on in Pet AI. Up t
 | `cw.windows()` | the places to stand on: a list of `.left .right .y` |
 | `local x, y = cw.mouse()` | |
 | `cw.keys()` | keys held now as `true` fields: `A`..`Z`, `LEFT`, `RIGHT`, `UP`, `DOWN`, `SPACE`, `SHIFT`, `ENTER`, `ESC`, `CTRL`, `TAB`. Works while the mod runs, also when another app is in front (Windows only) |
+| `cw.channels()` | how many sounds can play at once: 32 on Windows builds with the mixer, 1 on older engines. A mod can use it to check whether `cw.sound` will cut a looping sound |
 | `cw.gravity(1)` `cw.bounce(1)` `cw.speed(1)` | gravity 0 to 5, bounce 0 to 2.4, speed 0.05 to 1. Without a number: what it is. `cw.gravity(false)` gives it back to the user |
 | `cw.notify("title", "text")` | a notification, one a minute at most (not on Android) |
 | `cw.send(name, text)` | tells the other mods something: they get it with `cw.on("message", function(name, text, from) end)` |
